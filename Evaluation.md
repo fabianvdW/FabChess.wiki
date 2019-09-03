@@ -5,6 +5,16 @@ The evaluation is -quite literally- the heart of the engine. It determines which
 [Evaluation - Search tradeoff](#evaluation-search-tradeoff)  
 [Phasing](#phasing)  
 [Evaluation Features](#evaluation-features)  
+[Tempo](#tempo)  
+[Pawn structure](#pawn-structure)  
+[Passed pawns](#passed-pawns)  
+[Knights and outposts](#knights-outposts)  
+[Rooks](#rooks)  
+[Piece values](#piece-values)  
+[Mobility](#mobility)  
+[King Safety](#king-safety)  
+[Attack](#attack)  
+[Piece-Square-Tables](#piece-square-tables)
 <a name='evaluation-function'>  
 # Evaluation function
 We call the evaluation function when we want to know how good a position is for either side. In the actual implementation, the evaluation is always done from white's point of view, but since a good position for white is synonimic for a bad position for black, the evaluation is multiplied by `-1` if we want the score for blacks side. An arbitrary score is assigned to a position - the higher the score the better the position is for white. This score is most often normalized to the `centipawn` scale, e.g. a position where white would be up a pawn (and only a pawn) would be worth `100 cp(centipawns)`. In FabChess, no scaling is done, since the internal evaluation values resemble the `centipawn` scale quite closely.
@@ -40,5 +50,66 @@ evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + 
 ```
 Almost every feature has its `MG` and `EG` component which are used for the `midgame evaluation sum` and the `endgame evaluation sum`.
 #### Implementation | [Evaluation sums](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L158-L170)
+
+## Feature overview
+[Tempo](#tempo)  
+[Pawn structure](#pawn-structure)  
+[Passed pawns](#passed-pawns)  
+[Knights and outposts](#knights-outposts)  
+[Rooks](#rooks)  
+[Piece values](#piece-values)  
+[Mobility](#mobility)  
+[King Safety](#king-safety)  
+[Attack](#attack)  
+[Piece-Square-Tables](#piece-square-tables)  
+
+<a name='tempo'>
+
+### Tempo
+Tempo etc.
+
+<a name='pawn-structure'>
+
+### Pawn structure
+Pawn structure etc.
+
+<a name='passed-pawns'>
+
+### Passed pawns
+Passed pawns etc.
+
+<a name='knights-outposts'>
+
+### Knights and outposts
+Outposts etc.
+
+<a name='rooks'>
+
+### Rooks
+Rooks
+
+<a name='piece-values'>
+
+### Piece values
+Values
+
+<a name='mobility'>
+
+### Mobility
+Mobility
+
+<a name='king-safety'>
+
+### King safety
+Safety
+
+<a name='attack'>
+
+### Attack
+Attack
+
+<a name='piece-square-tables'>
+
+### Piece Square Tables
 ## Next page
 [Tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning)
