@@ -12,6 +12,7 @@ Either navigate the wiki via the sidebar, the table of contents, or, if you read
 [State hashing](https://github.com/fabianvdW/FabChess/wiki/State-hashing)  
 [Search](https://github.com/fabianvdW/FabChess/wiki/Search)      
 [Evaluation](https://github.com/fabianvdW/FabChess/wiki/Evaluation)  
+[Tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning)  
 [UCI](https://github.com/fabianvdW/FabChess/wiki/UCI)
 # Chessprogramming wiki
 If you are interested in chess programming in general, also visit https://www.chessprogramming.org/Main_Page
