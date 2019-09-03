@@ -21,11 +21,24 @@ In a sense there is a tradeoff between a complex evaluation function and the sea
 The evaluation is very much dependant on in which _phase_ of the game a gamestate is in. In the opening it is usually recommended to have developed pieces and the king hidden behind his shielding pawns while in the endgame the king should be activated. The evaluation function considers this and actually has two different evaluations for the middlegame(referred to as `MG`) and the endgame(referred to as `EG`) between which an [interpolation](https://en.wikipedia.org/wiki/Interpolation) is done depending on the phase a gamestate is in.
 
 
-The phase of a gamestate 
-#### Implementation | [Phase calculation](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L976-L998)
+The phase of a gamestate depends on how many pieces there are on the board and which pieces there are on the board. It is a value ranging from `0.0`(fully endgame) to `128.0`(fully middlegame). It is calculated by taking the sum of the values of the pieces on the board except pawns(`SUM`) and then   
+`phase = 128 * (SUM - EG_LIMIT) / (MG_LIMIT - EG_LIMIT) `  
+where, `EG_LIMIT` and `MG_LIMIT` are predefined constants determining the thresholds on which a position can be considered as endgame and midgame. 
+
+Currently, a full endgame is reached when there is only one queen and a rook or two minors on the board.
+
+The final score will be calculated based on the phase. Given a midgame score(`MG_SCORE`) and an endgame score(`EG_SCORE`), final evaluation will be:  
+`final_eval = (MG_SCORE * phase + EG_SCORE * (128-phase))/128`
+#### Implementation | [MG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L19), [EG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L20), [Phase calculation](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L976-L998)
 
 <a name='evaluation-features'>
 
 # Evaluation features
+The evaluation consists of a set of features which together form a linear combination like this:   
+```
+evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
+```
+Almost every feature has its `MG` and `EG` component which are used for the `midgame evaluation sum` and the `endgame evaluation sum`.
+#### Implementation | [Evaluation sums](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L158-L170)
 ## Next page
 [Tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning)
