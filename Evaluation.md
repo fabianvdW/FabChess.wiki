@@ -47,13 +47,14 @@ Currently, a full endgame is reached when there is only one queen and a rook or 
 
 The final score will be calculated based on the phase. Given a midgame score(`MG_SCORE`) and an endgame score(`EG_SCORE`), final evaluation will be:  
 `final_eval = (MG_SCORE * phase + EG_SCORE * (128-phase))/128`
+
 As the phase only depends on the pieces on the board, it could also be updated incrementally from GameState to GameState. This is however not done in FabChess.
 #### Implementation | [MG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L19), [EG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L20), [Phase calculation](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L976-L998)
 
 <a name='evaluation-features'>
 
 # Evaluation features
-Before you jump into the Evaluation features: If some off the evaluation constants seem off to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, they tuned constants might sometimes fail the human intuition for a certain feature.
+Before you jump into the Evaluation features: If some off the evaluation constants seem of to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, they tuned constants might sometimes fail the human intuition for a certain feature.
 The evaluation consists of a set of features which together form a linear combination like this:   
 ```
 evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
