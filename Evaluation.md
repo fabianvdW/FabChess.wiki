@@ -125,9 +125,9 @@ The final attack score depends on the number of different attackers and the atta
  
 `attack value = sum of : for each knight: (knight_attacks * KNIGHT_ATTACK_VALUE + knight_safe_check * KNIGHT_SAFE_CHECK_VALUE) + for each bishop: ....`
 
-For the final attack score the attack value is then multiplied by the attack weight, which depends on the number of different attackers. Finally it is divided by 100(for scaling reasons):
+For the final attack score the attack value is used to index a `SAFETY_TABLE`, whose score is then multiplied by the attack weight, which depends on the number of different attackers. Finally it is divided by 100(for scaling reasons):
 
-`final_attack_score = attack_value * ATTACK_WEIGHT[different_attackers] / 100 `
+`final_attack_score = SAFETY_TABLE[attack_value] * ATTACK_WEIGHT[different_attackers] / 100 `
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L108-L139), [Generation of king zone bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L58-L74), [Knight attack value](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L343-L361), [Bishop attack value](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L396-L414), [Rook attack value](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L448-L464), [Queen attack value](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L496-L512), [Attack calculation](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L523-L538)
 
 <a name='piece-square-tables'>
