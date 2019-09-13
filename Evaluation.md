@@ -54,7 +54,7 @@ As the phase only depends on the pieces on the board, it could also be updated i
 <a name='evaluation-features'>
 
 # Evaluation features
-Before you jump into the Evaluation features: If some off the evaluation constants seem of to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, they tuned constants might sometimes fail the human intuition for a certain feature.
+Before you jump into the Evaluation features: If some off the evaluation constants seem of to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, the tuned constants might sometimes fail the human intuition for a certain feature.
 The evaluation consists of a set of features which together form a linear combination like this:   
 ```
 evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
@@ -84,14 +84,14 @@ A small bonus is given to the side which is to move, as it can be estimated they
 
 ### Pawn structure
 Doubled, isolated and backward pawns are evaluated as they provide a structural weakness to our position which might be exploited by the enemy. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated when there is no allied pawn in the neighboring files. A pawn is backward when its stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
-Pawns supported by own pawns are given a evaluated based on the square they are on. Pawn attacks to the center of the board (D4,E4,D5,E5) and their mobility are also evaluated.
+Pawns supported by own pawns are evaluated based on the square they are on. Pawn attacks to the center of the board (D4,E4,D5,E5) and their mobility are also evaluated.
 
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L7-L36), [Needed bitboards](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L715-L745), [Linear combination pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791), [Doubled pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L748), [Isolated pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L749-L752), [Backward pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L753-L759), [Supported pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L760-L778), [Center attack](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L779-L787), [Pawn mobility](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791)
 
 <a name='passed-pawns'>
 
 ### Passed pawns
-Passed pawns are evaluated based on their ranks. Weak passed pawns get a small malus, with a weak passed pawn being an attacked but not defended piece (attack and defense by all pieces). A bonus is given for an unblocked passer, e.g. a passer which is not weak and all the squares upto conversion are either defended or not attacked or unoccupied. It is also evaluated whether there is an allied or enemy rook behind the passer.
+Passed pawns are evaluated based on their ranks. Weak passed pawns get a small malus, with a weak passed pawn being an attacked but not defended piece (attack and defense by all pieces). A bonus is given for an unblocked passer, e.g. a passer which is not weak and all the squares upto conversion are either defended by our side or not attacked by the enemy side or unoccupied. It is also evaluated whether there is an allied or enemy rook behind the passer.
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L37-L46), [Needed bitboards](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L811-L826), [Rook behind passer](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L827-L835), [Basic passed pawn](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L845-L846), [Weak passers](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L852-L857), [Unblocked passer](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L859-L873)
 
 <a name='knights-outposts'>
