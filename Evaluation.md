@@ -17,7 +17,7 @@ The evaluation is -quite literally- the heart of the engine. It determines which
 [Piece-Square-Tables](#piece-square-tables)
 <a name='evaluation-function'>  
 # Evaluation function
-We call the evaluation function when we want to know how good a position is for either side. In the actual implementation, the evaluation is always done from white's point of view, but since a good position for white is synonimic for a bad position for black, the evaluation is multiplied by `-1` if we want the score for blacks side. An arbitrary score is assigned to a position - the higher the score the better the position is for white. This score is most often normalized to the `centipawn` scale, e.g. a position where white would be up a pawn (and only a pawn) would be worth `100 cp(centipawns)`. In FabChess, no scaling is done, since the internal evaluation values resemble the `centipawn` scale quite closely.
+We call the evaluation function when we want to know how good a position is for either side. In the actual implementation, the evaluation is always done from white's point of view, but since a good position for white is synonimic for a bad position for black, the evaluation is multiplied by `-1` if we want the score for blacks side. An arbitrary score is assigned to a position - the higher the score the better the position is for white. This score is most often normalized to the `centipawn` scale, e.g. a position where white would be up a pawn (and only a pawn) would be worth `100 cp(centipawns)`. In FabChess, no scaling is done for midgame scores, since the internal evaluation values resemble the `centipawn` scale quite closely. The endgame scores are divided by 1.5 before they are used.
 #### Implementation | [Evaluation module](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs), [Evaluation function](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L29-L218)
 
 <a name='evaluation-search-tradeoff'>
@@ -44,6 +44,7 @@ The final score will be calculated based on the phase. Given a midgame score(`MG
 <a name='evaluation-features'>
 
 # Evaluation features
+Before you jump into the Evaluation features: If some off the evaluation constants seem off to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, the constants aren't always understandable for us humans.
 The evaluation consists of a set of features which together form a linear combination like this:   
 ```
 evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
@@ -66,12 +67,16 @@ Almost every feature has its `MG` and `EG` component which are used for the `mid
 <a name='tempo'>
 
 ### Tempo
-Tempo etc.
+A small bonus is given to the side which is to move, as we estimate they can improve their position.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L1-L2), [Usage](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L178-L184)
 
 <a name='pawn-structure'>
 
 ### Pawn structure
-Pawn structure etc.
+Doubled, isolated and backward pawns are evaluated. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated, when there is no allied pawn in the neighboring files. A pawn is backward when it's stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
+Pawns supported by own pawns are given a evaluated based on the field they are on. Pawn attacks to the center of the board (D4,E4,D5,E5) and their mobility are also evaluated.
+
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L7-L36), [Needed Bitboards](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L715-L745), [Linear combination pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791), [Doubled pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L748), [Isolated pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L749-L752), [Backward pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L753-L759), [Supported pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L760-L778), [Center attack](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L779-L787), [Pawn mobility](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791)
 
 <a name='passed-pawns'>
 
