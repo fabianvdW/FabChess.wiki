@@ -67,13 +67,13 @@ Almost every feature has its `MG` and `EG` component which are used for the `mid
 <a name='tempo'>
 
 ### Tempo
-A small bonus is given to the side which is to move, as we estimate they can improve their position.
+A small bonus is given to the side which is to move, as it can be estimated they can improve their position.
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L1-L2), [Usage](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L178-L184)
 
 <a name='pawn-structure'>
 
 ### Pawn structure
-Doubled, isolated and backward pawns are evaluated. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated, when there is no allied pawn in the neighboring files. A pawn is backward when it's stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
+Doubled, isolated and backward pawns are evaluated. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated when there is no allied pawn in the neighboring files. A pawn is backward when its stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
 Pawns supported by own pawns are given a evaluated based on the field they are on. Pawn attacks to the center of the board (D4,E4,D5,E5) and their mobility are also evaluated.
 
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L7-L36), [Needed bitboards](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L715-L745), [Linear combination pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791), [Doubled pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L748), [Isolated pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L749-L752), [Backward pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L753-L759), [Supported pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L760-L778), [Center attack](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L779-L787), [Pawn mobility](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791)
@@ -87,8 +87,8 @@ Passed pawns are evaluated based on their ranks. Weak passed pawns get a small m
 <a name='knights-outposts'>
 
 ### Knights and outposts
-Knights supported by a pawn are given a slight bonus. Knights on an outpost are also evaluated based on the square they are on. A knight is on an outpost in Fabchess when it is supported by a pawn and can no longer be attacked by an enemy pawn.
-#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L47-L68), [Supported by pawn](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L244-L249), [Outpost detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L256-L280)
+Knights supported by a pawn are given a slight bonus. Knights on an outpost are also evaluated based on the square they are on. A knight is on an outpost in Fabchess when it is supported by a pawn and can no longer be attacked by an enemy pawn. If the knight is black, its square is converted to the square it would be on if the board were mirrored, so that the same lookup table can be used. This mirroring is done by another [table](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L9-L13), containing the correct mapping.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L47-L68), [Black squares](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L9-L13), [Supported by pawn](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L244-L249), [Outpost detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L256-L280)
 
 <a name='rooks'>
 
@@ -99,13 +99,13 @@ Rooks on an open file and rooks on the seventh rank are evaluated.
 <a name='piece-values'>
 
 ### Piece values
-Every piece still on the board is evaluated on a per piece basis. The knight value is slightly adjusted based on how many pawns are still in the game. The bishop pair bonus is also evaluated.
+Every piece still on the board is evaluated on a per piece basis. The knight value is slightly adjusted based on how many pawns are still in the game. The bishop pair bonus is also evaluated. This type of evaluation can easily also be done incrementally, similar to how the evaluation of [piece square tables](#piece-square-tables) currently works.
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L73-L87), [Calculation](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L960-L988)
 
 <a name='mobility'>
 
 ### Mobility
-Piecewise mobility is an important factor in how strong a certain piece is. On a per piece basis, the mobility count is evaluated as the amount of pseudo legal moves a piece can make (not including capturing own pieces). The mobility count and the piece type are then used to evaluate the final mobility score for that piece. For bishops, it is also evaluated how many allied pawns are on the diagonally adjacent squares. Mobility of pawns is evaluated in the [pawn section](#pawn-structure)
+Piecewise mobility is an important factor in how strong a certain piece is. On a per piece basis, the mobility count is evaluated as the amount of pseudo legal moves a piece can make (not including capturing own pieces). The mobility count and the piece type are then used to evaluate the final mobility score for that piece. For bishops, it is also evaluated how many allied pawns are on the diagonally adjacent squares. Mobility of pawns is evaluated in the [pawn section](#pawn-structure).
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L88-L107), [Mobility Knight](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L331-L337), [Bishop diagonally adjacent own pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L377-L383), [Mobility Bishop](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L388-L391), [Mobility Rook](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L440-L443), [Mobility Queen](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L485-L491)
 
 <a name='king-safety'>
@@ -121,5 +121,8 @@ Attack
 <a name='piece-square-tables'>
 
 ### Piece Square Tables
+Every piece gets a bonus or malus based on the square it is currently on. Those scores are provided in tables, hence the name Piece-Square-Table. Note that for symmetry reasons, black pieces squares are mirrored in the rank axis and in the file axis, so that the same tables can be used for white and black pieces. This is done using a predefined [table](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L9-L13).
+The piece square table evaluation is done incrementally in FabChess providing a minor speedup. Whenever a first position is initially constructed, their piece square table evaluation is once evaluated with a [slower method](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L14-L77). Everytime a move is then made on that position, the values of the evaluation are updated by the [incremental methods](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L93-L200).
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/params.rs#L140-L219), [Black squares](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L9-L13), [Example of constructing a gamestate and slow calculation of psqt values](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/board_representation/game_state.rs#L414-L434), [Slow method of psqt evaluation](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L14-L77), [Incremental updates](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/psqt_evaluation.rs#L93-L200)
 ## Next page
 [Tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning)
