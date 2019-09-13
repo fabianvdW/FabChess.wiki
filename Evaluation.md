@@ -87,12 +87,14 @@ Passed pawns are evaluated based on their ranks. Weak passed pawns get a small m
 <a name='knights-outposts'>
 
 ### Knights and outposts
-Outposts etc.
+Knights supported by a pawn are given a slight bonus. Knights on an outpost are also evaluated based on the square they are on. A knight is on an outpost in Fabchess when it is supported by a pawn and can no longer be attacked by an enemy pawn.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L47-L68), [Supported by pawn](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L244-L249), [Outpost detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L256-L280)
 
 <a name='rooks'>
 
 ### Rooks
-Rooks
+Rooks on an open file and rooks on the seventh rank are evaluated.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L69-L72), [Detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L432-L439), [Linear combination](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L549-L550),
 
 <a name='piece-values'>
 
