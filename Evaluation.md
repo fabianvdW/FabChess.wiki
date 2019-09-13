@@ -31,7 +31,7 @@ If you have a specific position in mind and want to see how the evaluation pans 
 <a name='evaluation-search-tradeoff'>
 
 # Evaluation - Search tradeoff
-In a sense there is a tradeoff between a complex evaluation function and the search function - the more complex the evaluation, the slower it will be and thus less positions can be searched. It thus sometimes makes sense to let the search figure out cues about a position instead of the evaluation function. The first example would be if a passer can be stopped or if a piece is hanging - also if a position is mate or stalemate is not detected in the evaluation function per se, all of this is left to the search function.
+In a sense there is a tradeoff between a complex evaluation function and the search function - the more complex the evaluation, the slower it will be and thus less positions can be searched. It thus sometimes makes sense to let the search figure out cues about a position instead of the evaluation function. The first example would be if a passer can be stopped or if a piece is hanging. Although the mate and draw detection semantically belongs to the evaluation function, it is logistically easier to have this done by the search function. That is why there is no information concerning mate/draw detection on this page. Check out the [search page](https://github.com/fabianvdW/FabChess/wiki/Search) instead, if you are interested in that.
 
 <a name='phasing'>
   
