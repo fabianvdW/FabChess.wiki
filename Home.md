@@ -14,7 +14,7 @@ Either navigate the wiki via the sidebar, the table of contents, or, if you read
 [Move generation | 0%](https://github.com/fabianvdW/FabChess/wiki/Move-generation)  
 [State hashing | 0%](https://github.com/fabianvdW/FabChess/wiki/State-hashing)  
 [Search | 0%](https://github.com/fabianvdW/FabChess/wiki/Search)      
-[Evaluation | 50%](https://github.com/fabianvdW/FabChess/wiki/Evaluation)  
+[Evaluation | 99.5%(just needs some more good reads)](https://github.com/fabianvdW/FabChess/wiki/Evaluation)  
 [Tuning | 0%](https://github.com/fabianvdW/FabChess/wiki/Tuning)  
 [UCI | 0%](https://github.com/fabianvdW/FabChess/wiki/UCI)
 # Chessprogramming wiki
