@@ -17,7 +17,9 @@ The evaluation is -quite literally- the heart of the engine. It determines which
 [Piece-Square-Tables](#piece-square-tables)
 <a name='evaluation-function'>  
 # Evaluation function
-We call the evaluation function when we want to know how good a position is for either side. In the actual implementation, the evaluation is always done from white's point of view, but since a good position for white is synonimic for a bad position for black, the evaluation is multiplied by `-1` if we want the score for blacks side. An arbitrary score is assigned to a position - the higher the score the better the position is for white. This score is most often normalized to the `centipawn` scale, e.g. a position where white would be up a pawn (and only a pawn) would be worth `100 cp(centipawns)`. In FabChess, no scaling is done for midgame scores, since the internal evaluation values resemble the `centipawn` scale quite closely. The endgame scores are divided by 1.5 before they are used.
+The evaluation function only is a **heuristic** evaluating how good a position is for either side. In the actual implementation, the evaluation is always done from white's point of view, but since a good position for white is synonimic for a bad position for black, the evaluation is multiplied by `-1` if we want the score for blacks side. An arbitrary score is assigned to a position - the higher the score the better the position is for white. This score is most often normalized to the `centipawn` scale, e.g. a position where white would be up a pawn (and only a pawn) would be worth `100 cp(centipawns)`. In FabChess, no scaling is done for midgame scores, since the internal evaluation values resemble the `centipawn` scale quite closely. The endgame scores are divided by 1.5 before they are used.
+
+As the evaluation function only is a heuristic, it is often not accurate at all. This is why there is search, to compensate the weakness of the evaluation function.
 #### Implementation | [Evaluation module](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs), [Evaluation function](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L29-L218)
 
 <a name='evaluation-search-tradeoff'>
@@ -39,12 +41,13 @@ Currently, a full endgame is reached when there is only one queen and a rook or 
 
 The final score will be calculated based on the phase. Given a midgame score(`MG_SCORE`) and an endgame score(`EG_SCORE`), final evaluation will be:  
 `final_eval = (MG_SCORE * phase + EG_SCORE * (128-phase))/128`
+As the phase only depends on the pieces on the board, it could also be updated incrementally from GameState to GameState. This is however not done in FabChess.
 #### Implementation | [MG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L19), [EG_LIMIT](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L20), [Phase calculation](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L976-L998)
 
 <a name='evaluation-features'>
 
 # Evaluation features
-Before you jump into the Evaluation features: If some off the evaluation constants seem off to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, the constants aren't always understandable for us humans.
+Before you jump into the Evaluation features: If some off the evaluation constants seem off to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, they tuned constants might sometimes fail the human intuition for a certain feature.
 The evaluation consists of a set of features which together form a linear combination like this:   
 ```
 evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
@@ -73,7 +76,7 @@ A small bonus is given to the side which is to move, as it can be estimated they
 <a name='pawn-structure'>
 
 ### Pawn structure
-Doubled, isolated and backward pawns are evaluated. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated when there is no allied pawn in the neighboring files. A pawn is backward when its stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
+Doubled, isolated and backward pawns are evaluated as they provide a structural weakness to our position which might be exploited by the enemy. Doubled pawns are when 2 pawns are in the same file. A pawn is isolated when there is no allied pawn in the neighboring files. A pawn is backward when its stop (the next square it would push to) is attacked and can no longer be attacked by an allied pawn(thus a backward pawn is always isolated).
 Pawns supported by own pawns are given a evaluated based on the square they are on. Pawn attacks to the center of the board (D4,E4,D5,E5) and their mobility are also evaluated.
 
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L7-L36), [Needed bitboards](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L715-L745), [Linear combination pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791), [Doubled pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L748), [Isolated pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L749-L752), [Backward pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L753-L759), [Supported pawns](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs#L760-L778), [Center attack](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L779-L787), [Pawn mobility](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L788-L791)
@@ -93,31 +96,31 @@ Knights supported by a pawn are given a slight bonus. Knights on an outpost are 
 <a name='rooks'>
 
 ### Rooks
-Rooks on an open file and rooks on the seventh rank are evaluated.
-#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L69-L72), [Detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L432-L439), [Linear combination](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L549-L550),
+Rooks on an open file and rooks on the seventh rank are evaluated. Rooks on an open file provide more control and are thus given a bonus. 
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L69-L72), [Detection](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L432-L439), [Linear combination](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L549-L550)
 
 <a name='piece-values'>
 
 ### Piece values
-Every piece still on the board is evaluated on a per piece basis. The knight value is slightly adjusted based on how many pawns are still in the game. The bishop pair bonus is also evaluated. This type of evaluation can easily also be done incrementally, similar to how the evaluation of [piece square tables](#piece-square-tables) currently works.
+The pieces still on the board give us an immediate overview over which side is stronger. For example, if we have a queen against a bishop and a pawn, this is likely to be better for our side. Every piece still on the board is evaluated on a per piece basis. The knight value is slightly adjusted based on how many pawns are still in the game. The bishop pair bonus is also evaluated. This type of evaluation can easily also be done incrementally, similar to how the evaluation of [piece square tables](#piece-square-tables) currently works.
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L73-L87), [Calculation](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L960-L988)
 
 <a name='mobility'>
 
 ### Mobility
-Piecewise mobility is an important factor in how strong a certain piece is. On a per piece basis, the mobility count is evaluated as the amount of pseudo legal moves a piece can make (not including capturing own pieces). The mobility count and the piece type are then used to evaluate the final mobility score for that piece. For bishops, it is also evaluated how many allied pawns are on the diagonally adjacent squares. Mobility of pawns is evaluated in the [pawn section](#pawn-structure).
+Piecewise mobility is an important factor in how strong a certain piece is. On a per piece basis, the mobility count is evaluated as the amount of pseudo legal moves a piece can make (not including capturing own pieces). The mobility count and the piece type are then used to evaluate the final mobility score for that piece(by lookup in corresponding tables indexed by the mobility count). For bishops, it is also evaluated how many allied pawns are on the diagonally adjacent squares. Mobility of pawns is evaluated in the [pawn section](#pawn-structure).
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L88-L107), [Mobility Knight](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L331-L337), [Bishop diagonally adjacent own pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L377-L383), [Generation of diagonally adjacent bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L418-L429), [Mobility Bishop](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L388-L391), [Mobility Rook](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L440-L443), [Mobility Queen](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L485-L491)
 
 <a name='king-safety'>
 
 ### King safety
-Currently, the only thing being evaluated for king safety are the shielding pawns covering the king. However, the [attack](#attack) feature also goes into the direction of king safety. Shielding pawns are the pawns directly forward adjacent to the king. In FabChess, if a pawn is a rank in front of a forward adjacent square of the king, it is also counted as a valid shielding pawn. Missing shielding pawns are given a malus, and if a shielding pawns is misssing on an open file, an even bigger malus is given. Also note that when the king is on file a or on file h, the width of the shield is extended by one square towards the center of the board.
-#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L3-L6), [Generation of valid shielding squares bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L431-L459), 
+King safety plays a major role in chess, as we ultimately want the enemy king to be unsafe enough to be checkmated. Currently, the only thing being evaluated for king safety are the shielding pawns covering the king. However, the [attack](#attack) feature also goes into the direction of king safety. Shielding pawns are the pawns directly forward adjacent to the king. In FabChess, if a pawn is a rank in front of a forward adjacent square of the king, it is also counted as a valid shielding pawn. Missing shielding pawns are given a malus, and if a shielding pawns is missing on an file and there is no enemy pawn on that file(so basically an open file. It could however be possible that an enemy pawn is behind the king), an even bigger malus is given. Also note that when the king is on file a or on file h, the width of the shield is extended by one square towards the center of the board. The malus which is given for missing shielding pawns depends on how many shielding pawns are missing and the score is contained in a table indexed by the amount of shielding pawns missing. The malus for missing shielding pawns on an (basically[see above why only basically]) open file is calculated the same way.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L3-L6), [Generation of valid shielding squares bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L431-L459), [Detection of shielding pawns missing](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L645-L670), [Evaluation of shielding pawns missing](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L676-L680)
 
 <a name='attack'>
 
 ### Attack
-Attack
+The attack towards the enemies king is evaluated, as it plays a major role in king safety, and the goal of chess is ultimately for the enemy king to be vulnerable to being checkmated. 
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L108-L139), [Generation of king zone bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L58-L74)
 
 <a name='piece-square-tables'>
