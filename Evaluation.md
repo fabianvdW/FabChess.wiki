@@ -2,6 +2,7 @@
 The evaluation is -quite literally- the heart of the engine. It determines which position the engines considers as good and which it considers as bad, so that the best decision on which moves to be played, can be made.
 ### Overview
 [Evaluation function](#evaluation-function)  
+[Display Evaluation](#display-eval)  
 [Evaluation - Search tradeoff](#evaluation-search-tradeoff)  
 [Phasing](#phasing)  
 [Evaluation Features](#evaluation-features)  
@@ -21,6 +22,11 @@ The evaluation function only is a **heuristic** evaluating how good a position i
 
 As the evaluation function only is a heuristic, it is often not accurate at all. This is why there is search, to compensate the weakness of the evaluation function.
 #### Implementation | [Evaluation module](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/mod.rs), [Evaluation function](https://github.com/fabianvdW/FabChess/blob/21d10e2886d299d751b01ebd85a5fa0ba1f4225b/src/evaluation/mod.rs#L29-L218)
+
+<a name='display-eval'>
+
+# Display Evaluation
+If you have a specific position in mind and want to see how the evaluation pans out, FabChess can display a detailed overview of its evaluation. Head over to the [README](https://github.com/fabianvdW/FabChess#display-evaluation), where there is a detailed manual on how to get this overview.
 
 <a name='evaluation-search-tradeoff'>
 
