@@ -99,12 +99,14 @@ Rooks on an open file and rooks on the seventh rank are evaluated.
 <a name='piece-values'>
 
 ### Piece values
-Values
+Every piece still on the board is evaluated on a per piece basis. The knight value is slightly adjusted based on how many pawns are still in the game. The bishop pair bonus is also evaluated.
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L73-L87), [Calculation](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L960-L988)
 
 <a name='mobility'>
 
 ### Mobility
-Mobility
+Piecewise mobility is an important factor in how strong a certain piece is. On a per piece basis, the mobility count is evaluated as the amount of pseudo legal moves a piece can make (not including capturing own pieces). The mobility count and the piece type are then used to evaluate the final mobility score for that piece. For bishops, it is also evaluated how many allied pawns are on the diagonally adjacent squares. Mobility of pawns is evaluated in the [pawn section](#pawn-structure)
+#### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L88-L107), [Mobility Knight](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L331-L337), [Bishop diagonally adjacent own pawns](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L377-L383), [Mobility Bishop](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L388-L391), [Mobility Rook](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L440-L443), [Mobility Queen](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/evaluation/mod.rs#L485-L491)
 
 <a name='king-safety'>
 
