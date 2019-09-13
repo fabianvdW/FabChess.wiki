@@ -120,7 +120,8 @@ King safety plays a major role in chess, as we ultimately want the enemy king to
 <a name='attack'>
 
 ### Attack
-The attack towards the enemies king is evaluated, as it plays a major role in king safety, and the goal of chess is ultimately for the enemy king to be vulnerable to being checkmated. 
+The attack towards the enemies king is evaluated, as it plays a major role in king safety, and the goal of chess is ultimately for the enemy king to be vulnerable to being checkmated. Several things are measured. First of all, an attack is defined the following: An attack is when a pseudo legal move of a (non-pawn-)piece is towards the king zone of the enemy king (definition following) and the attacked squares are not defended by enemy minor pieces(enemy pawns, knights and bishops). An attack is also, when a pseudo legal move of a (non-pawn-) piece is towards a square which is not defended by enemy minor pieces and that piece gives check to the enemy king on that square. This is what is called a safe check(piece can safely check the enemy king). The final attack score depends on the number of different attackers and the attack value. The attack value is a weighted sum of the attacked squares, the attacker type and the sum of safe checks. 
+`attack value = knight_attacks * KNIGHT_ATTACK_VALUE + knight_safe_check`
 #### Implementation | [Constants](https://github.com/fabianvdW/FabChess/blob/master/src/evaluation/params.rs#L108-L139), [Generation of king zone bitboard](https://github.com/fabianvdW/FabChess/blob/2a07f7740747b870a4e355a7a9f0ea6fce9df4f6/src/bitboards.rs#L58-L74)
 
 <a name='piece-square-tables'>
