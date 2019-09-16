@@ -31,7 +31,7 @@ If you have a specific position in mind and want to see how the evaluation pans 
 <a name='evaluation-search-tradeoff'>
 
 # Evaluation - Search tradeoff
-In a sense there is a tradeoff between a complex evaluation function and the search function - the more complex the evaluation, the slower it will be and thus less positions can be searched. It thus sometimes makes sense to let the search figure out cues about a position instead of the evaluation function. The first example would be if a passer can be stopped or if a piece is hanging. Although the mate and draw detection semantically belongs to the evaluation function, it is logistically easier to have this done by the search function. That is why there is no information concerning mate/draw detection on this page. Check out the [search page](https://github.com/fabianvdW/FabChess/wiki/Search) instead, if you are interested in that.
+In a sense there is a tradeoff between a complex evaluation function and the search function - the more complex the evaluation, the slower it will be and thus less positions can be searched. It thus sometimes makes sense to let the search figure out cues about a position instead of the evaluation function. The first example would be if a passer can be stopped or if a piece is hanging. Although the mate and draw detection semantically belong to the evaluation function, it is logistically easier to have this done by the search function. That is why there is no information concerning mate/draw detection on this page. Check out the [search page](https://github.com/fabianvdW/FabChess/wiki/Search) instead, if you are interested in that.
 
 <a name='phasing'>
   
@@ -54,7 +54,7 @@ As the phase only depends on the pieces on the board, it could also be updated i
 <a name='evaluation-features'>
 
 # Evaluation features
-Before you jump into the Evaluation features: If some off the evaluation constants seem of to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, the tuned constants might sometimes fail the human intuition for a certain feature.
+Before you jump into the Evaluation features: If some of the evaluation constants seem off to you, don't be confused. This is due to the automatic [tuning](https://github.com/fabianvdW/FabChess/wiki/Tuning). As most of the features are dependent on each other, the tuned constants might sometimes fail the human intuition for a certain feature.
 The evaluation consists of a set of features which together form a linear combination like this:   
 ```
 evaluation = (Pawns on Board White - Pawns on Board Black) * PAWN_VALUE + ... + (Queens on Board White - Queens on Board Black) * QUEEN_VALUE + ... 
